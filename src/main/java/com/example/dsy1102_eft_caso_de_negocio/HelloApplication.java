@@ -137,11 +137,35 @@ public class HelloApplication extends Application {
 
         CheckBox chkRegulable = new CheckBox("Regulable");
 
+        Label lblTipoAcc = new Label("Tipo Accesorio");
+        ComboBox<String> cbTipoAcc = new ComboBox<>();
+        cbTipoAcc.getItems().addAll("Conos", "Escalera de agilidad", "Gafas de dribleo");
+        cbTipoAcc.setValue("Conos");
 
+        Label lblPiezas = new Label("Cantidad Piezas (1-50)");
+        TextField txtPiezas = new TextField();
+        Label lblVPiezas = new Label();
+        txtPiezas.setOnKeyTyped(event -> {
+            if (Integer.parseInt(txtPiezas.getText()) < 1 || Integer.parseInt(txtPiezas.getText()) > 50)
+                lblVPiezas.setText("Error, piezas entre 1 y 50");
+            else
+                lblVPiezas.setText("");
+        });
 
-        Label lblTituloProv = new Label("Nuevo Proveedor");
+        hbMaterial.setDisable(true);
+        chkRegulable.setDisable(true);
+        cbTipoAcc.setDisable(true);
+        txtPiezas.setDisable(true);
 
-        Label lblRutProv = new Label("Rut");
+        cbTipo.setOnAction(event -> {
+            String t = cbTipo.getValue();
+            hbTamano.setDisable(!"Balon".equals(t));
+            hbSuperficie.setDisable(!"Balon".equals(t));
+            hbMaterial.setDisable(!"Aro".equals(t));
+            chkRegulable.setDisable(!"Aro".equals(t));
+            cbTipoAcc.setDisable(!"Accesorio".equals(t));
+            txtPiezas.setDisable(!"Accesorio".equals(t));
+        });
 
         VBox boxForm = new VBox(5,
                 lblTipo,
@@ -150,20 +174,31 @@ public class HelloApplication extends Application {
                 txtCodigo,
                 lblNombre,
                 txtNombre,
+                lblVNombre,
                 lblMarca,
                 cbMarca,
                 lblPrecio,
                 txtPrecio,
+                lblVPrecio,
                 lblStock,
                 txtStock,
+                lblVStock,
                 lblEstado,
                 cbEstado,
                 lblProv,
                 cbProv,
-                lblExtra1,
-                txtExtra1,
-                lblExtra2,
-                txtExtra2
+                lblTamano,
+                hbTamano,
+                lblSuperficie,
+                hbSuperficie,
+                lblMaterial,
+                hbMaterial,
+                chkRegulable,
+                lblTipoAcc,
+                cbTipoAcc,
+                lblPiezas,
+                txtPiezas,
+                lblVPiezas
         );
         boxForm.setPadding(new Insets(10));
 
@@ -218,6 +253,8 @@ public class HelloApplication extends Application {
                 boolean exito;
 
                 if ("Balon".equals(tipo)){
+                    int numBalon = Integer.parseInt(((RadioButton) tgTamano.getSelectedToggle()).getText());
+                    String sup = ((RadioButton) tgSuperficie.getSelectedToggle()).getText();
                     exito = equipoRepo.guardarBalon(new BalonOficial(
                             txtCodigo.getText(),
                             txtNombre.getText(),
@@ -226,10 +263,11 @@ public class HelloApplication extends Application {
                             stock,
                             cbEstado.getValue(),
                             prov.getRut(),
-                            Integer.parseInt(txtExtra1.getText()),
-                            txtExtra2.getText()
+                            numBalon,
+                            sup
                     ));
                 } else if ("Aro".equals(tipo)) {
+                    String mat = ((RadioButton) tgMaterial.getSelectedToggle()).getText();
                     exito = equipoRepo.guardarAro(new AroTablero(
                             txtCodigo.getText(),
                             txtNombre.getText(),
@@ -238,10 +276,9 @@ public class HelloApplication extends Application {
                             stock,
                             cbEstado.getValue(),
                             prov.getRut(),
-                            txtExtra1.getText(),
-                            Boolean.parseBoolean(txtExtra2.getText())
+                            mat,
+                            chkRegulable.isSelected()
                     ));
-
                 } else {
                     exito = equipoRepo.guardarAccesorio(new AccesorioEntrenamiento(
                             txtCodigo.getText(),
@@ -251,19 +288,17 @@ public class HelloApplication extends Application {
                             stock,
                             cbEstado.getValue(),
                             prov.getRut(),
-                            txtExtra1.getText(),
-                            Integer.parseInt(txtExtra2.getText())
+                            cbTipoAcc.getValue(),
+                            Integer.parseInt(txtPiezas.getText())
                     ));
                 }
-
                 if (exito){
                     listaEquipos.setAll(equipoRepo.listarTodos());
-                    txtCodigo.clear();
-                    txtNombre.clear();
-                    txtPrecio.clear();
-                    txtStock.clear();
-                    txtExtra1.clear();
-                    txtExtra2.clear();
+                    txtCodigo.setText("");
+                    txtNombre.setText("");
+                    txtPrecio.setText("");
+                    txtStock.setText("");
+                    txtPiezas.setText("");
                 } else {
                     new Alert(Alert.AlertType.WARNING, "No se pudo guardar con los datos actuales").show();
                 }
@@ -280,6 +315,7 @@ public class HelloApplication extends Application {
             }
             try {
                 eq.setNombre(txtNombre.getText());
+                eq.setMarca(cbMarca.getValue());
                 eq.setPrecioBase(Integer.parseInt(txtPrecio.getText()));
                 eq.setStock(Integer.parseInt(txtStock.getText()));
                 eq.setEstado(cbEstado.getValue());
@@ -292,8 +328,6 @@ public class HelloApplication extends Application {
                     txtNombre.clear();
                     txtPrecio.clear();
                     txtStock.clear();
-                    txtExtra1.clear();
-                    txtExtra2.clear();
                 }
             } catch (NumberFormatException e) {
                 new Alert(Alert.AlertType.ERROR, "Error, no se pudo actualizar");
@@ -312,8 +346,6 @@ public class HelloApplication extends Application {
                 txtNombre.clear();
                 txtPrecio.clear();
                 txtStock.clear();
-                txtExtra1.clear();
-                txtExtra2.clear();
             }
         });
 
