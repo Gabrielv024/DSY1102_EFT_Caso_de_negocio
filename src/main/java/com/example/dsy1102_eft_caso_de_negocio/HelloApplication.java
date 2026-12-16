@@ -60,20 +60,44 @@ public class HelloApplication extends Application {
         ComboBox<String> cbTipo = new ComboBox<>(FXCollections.observableArrayList("Balon","Aro","Accesorio"));
         cbTipo.setValue("Balon");
 
-        Label lblCodigo = new Label("Codigo");
+        Label lblCodigo = new Label("Codigo ej: BSK-001");
         TextField txtCodigo = new TextField();
 
         Label lblNombre = new Label("Nombre");
         TextField txtNombre = new TextField();
+        Label lblVNombre = new Label();
+        txtNombre.setOnKeyTyped(event -> {
+            if (txtNombre.getText().length() < 2 || txtNombre.getText().length() > 40)
+                lblVNombre.setText("Error, nombre entre 2 y 40 caracteres");
+            else
+                lblVNombre.setText("");
+        });
 
         Label lblMarca = new Label("Marca");
-        TextField txtMarca = new TextField();
+        ComboBox<String> cbMarca = new ComboBox<>();
+        cbMarca.getItems().addAll("Spalding", "Wilson", "Molten", "SKLZ");
+        cbMarca.setValue("Spalding");
+
 
         Label lblPrecio = new Label("Precio Base");
         TextField txtPrecio = new TextField();
+        Label lblVPrecio = new Label();
+        txtPrecio.setOnKeyTyped(event -> {
+            if (Integer.parseInt(txtPrecio.getText()) < 5000 || Integer.parseInt(txtPrecio.getText()) > 500000)
+                lblVPrecio.setText("Error, precio entre 5000 y 500000");
+            else
+                lblVPrecio.setText("");
+        });
 
         Label lblStock = new Label("Stock");
         TextField txtStock = new TextField();
+        Label lblVStock = new Label();
+        txtStock.setOnKeyTyped(event -> {
+            if (Integer.parseInt(txtStock.getText()) < 0 || Integer.parseInt(txtStock.getText()) > 200 )
+                lblVStock.setText("Error, stock entre 0 y 200");
+            else
+                lblVStock.setText("");
+        });
 
         Label lblEstado = new Label("Estado");
         ComboBox<String> cbEstado = new ComboBox<>(FXCollections.observableArrayList("Registrado","En bodega","En vitrina", "Vendido"));
@@ -88,6 +112,10 @@ public class HelloApplication extends Application {
         Label lblExtra2 = new Label("Material / Tablero / Bolso");
         TextField txtExtra2 = new TextField();
 
+        Label lblTituloProv = new Label("Nuevo Proveedor");
+
+        Label lblRutProv = new Label("Rut");
+
         VBox boxForm = new VBox(5,
                 lblTipo,
                 cbTipo,
@@ -96,7 +124,7 @@ public class HelloApplication extends Application {
                 lblNombre,
                 txtNombre,
                 lblMarca,
-                txtMarca,
+                cbMarca,
                 lblPrecio,
                 txtPrecio,
                 lblStock,
@@ -117,7 +145,7 @@ public class HelloApplication extends Application {
             if (eq != null){
                 txtCodigo.setText(eq.getCodigo());
                 txtNombre.setText(eq.getNombre());
-                txtMarca.setText(eq.getMarca());
+                cbMarca.setValue(eq.getMarca());
                 txtPrecio.setText(String.valueOf(eq.getPrecioBase()));
                 txtStock.setText(String.valueOf(eq.getStock()));
                 cbEstado.setValue(eq.getEstado());
@@ -166,7 +194,7 @@ public class HelloApplication extends Application {
                     exito = equipoRepo.guardarBalon(new BalonOficial(
                             txtCodigo.getText(),
                             txtNombre.getText(),
-                            txtMarca.getText(),
+                            cbMarca.getValue(),
                             precio,
                             stock,
                             cbEstado.getValue(),
@@ -178,7 +206,7 @@ public class HelloApplication extends Application {
                     exito = equipoRepo.guardarAro(new AroTablero(
                             txtCodigo.getText(),
                             txtNombre.getText(),
-                            txtMarca.getText(),
+                            cbMarca.getValue(),
                             precio,
                             stock,
                             cbEstado.getValue(),
@@ -191,7 +219,7 @@ public class HelloApplication extends Application {
                     exito = equipoRepo.guardarAccesorio(new AccesorioEntrenamiento(
                             txtCodigo.getText(),
                             txtNombre.getText(),
-                            txtMarca.getText(),
+                            cbMarca.getValue(),
                             precio,
                             stock,
                             cbEstado.getValue(),
@@ -205,7 +233,6 @@ public class HelloApplication extends Application {
                     listaEquipos.setAll(equipoRepo.listarTodos());
                     txtCodigo.clear();
                     txtNombre.clear();
-                    txtMarca.clear();
                     txtPrecio.clear();
                     txtStock.clear();
                     txtExtra1.clear();
@@ -226,7 +253,6 @@ public class HelloApplication extends Application {
             }
             try {
                 eq.setNombre(txtNombre.getText());
-                eq.setMarca(txtMarca.getText());
                 eq.setPrecioBase(Integer.parseInt(txtPrecio.getText()));
                 eq.setStock(Integer.parseInt(txtStock.getText()));
                 eq.setEstado(cbEstado.getValue());
@@ -237,7 +263,6 @@ public class HelloApplication extends Application {
                     listaEquipos.setAll(equipoRepo.listarTodos());
                     txtCodigo.clear();
                     txtNombre.clear();
-                    txtMarca.clear();
                     txtPrecio.clear();
                     txtStock.clear();
                     txtExtra1.clear();
@@ -258,13 +283,16 @@ public class HelloApplication extends Application {
                 listaEquipos.setAll(equipoRepo.listarTodos());
                 txtCodigo.clear();
                 txtNombre.clear();
-                txtMarca.clear();
                 txtPrecio.clear();
                 txtStock.clear();
                 txtExtra1.clear();
                 txtExtra2.clear();
             }
         });
+
+
+
+
 
         HBox boxBotones = new HBox(10, btnAgregar, btnUpdate, btnDelete);
 
