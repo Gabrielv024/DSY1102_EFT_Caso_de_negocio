@@ -106,11 +106,38 @@ public class HelloApplication extends Application {
         Label lblProv = new Label("Proveedor");
         ComboBox<Proveedor> cbProv = new ComboBox<>(listaProveedores);
 
-        Label lblExtra1 = new Label("Talla / Diametro / Tipo");
-        TextField txtExtra1 = new TextField();
+        Label lblTamano = new Label("Tamaño Balon");
+        RadioButton rb5 = new RadioButton("5");
+        RadioButton rb6 = new RadioButton("6");
+        RadioButton rb7 = new RadioButton("7");
+        ToggleGroup tgTamano = new ToggleGroup();
+        rb5.setToggleGroup(tgTamano);
+        rb6.setToggleGroup(tgTamano);
+        rb7.setToggleGroup(tgTamano);
+        rb7.setSelected(true);
+        HBox hbTamano = new HBox(10, rb5, rb6, rb7);
 
-        Label lblExtra2 = new Label("Material / Tablero / Bolso");
-        TextField txtExtra2 = new TextField();
+        Label lblSuperficie = new Label("Superficie");
+        RadioButton rbIndoor = new RadioButton("Indoor");
+        RadioButton rbOutdoor = new RadioButton("Outdoor");
+        ToggleGroup tgSuperficie = new ToggleGroup();
+        rbIndoor.setToggleGroup(tgSuperficie);
+        rbOutdoor.setToggleGroup(tgSuperficie);
+        rbIndoor.setSelected(true);
+        HBox hbSuperficie = new HBox(10, rbIndoor, rbOutdoor);
+
+        Label lblMaterial = new Label("Material Tablero");
+        RadioButton rbAcrilico = new RadioButton("Acrilico");
+        RadioButton rbPoli = new RadioButton("Policarbonato");
+        ToggleGroup tgMaterial = new ToggleGroup();
+        rbAcrilico.setToggleGroup(tgMaterial);
+        rbPoli.setToggleGroup(tgMaterial);
+        rbAcrilico.setSelected(true);
+        HBox hbMaterial = new HBox(10, rbAcrilico, rbPoli);
+
+        CheckBox chkRegulable = new CheckBox("Regulable");
+
+
 
         Label lblTituloProv = new Label("Nuevo Proveedor");
 
