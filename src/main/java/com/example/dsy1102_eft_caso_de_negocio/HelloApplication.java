@@ -1,17 +1,223 @@
 package com.example.dsy1102_eft_caso_de_negocio;
 
+import com.example.dsy1102_eft_caso_de_negocio.Controller.EquipoDAO;
+import com.example.dsy1102_eft_caso_de_negocio.Controller.EquipoRepository;
+import com.example.dsy1102_eft_caso_de_negocio.Controller.ProveedorDAO;
+import com.example.dsy1102_eft_caso_de_negocio.Controller.ProveedorRepository;
+import com.example.dsy1102_eft_caso_de_negocio.Model.*;
 import javafx.application.Application;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.io.IOException;
 
 public class HelloApplication extends Application {
+
+    private final ProveedorRepository provRepo = new ProveedorRepository(new ProveedorDAO());
+    private final EquipoRepository equipoRepo = new EquipoRepository(new EquipoDAO());
+
     @Override
     public void start(Stage stage) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("hello-view.fxml"));
-        Scene scene = new Scene(fxmlLoader.load(), 320, 240);
+
+        ObservableList<EquipoBasquet> listaEquipos = FXCollections.observableArrayList();
+        ObservableList<Proveedor> listaProveedores = FXCollections.observableArrayList();
+        TableView<EquipoBasquet> tabla = new TableView<>();
+
+        TableColumn<EquipoBasquet, String> colCodigo = new TableColumn<>("Codigo");
+        colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
+
+        TableColumn<EquipoBasquet, String> colNombre = new TableColumn<>("Nombre");
+        colCodigo.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+
+        TableColumn<EquipoBasquet, String> colMarca = new TableColumn<>("Marca");
+        colMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
+
+        TableColumn<EquipoBasquet, Double> colPrecio = new TableColumn<>("Precio");
+        colPrecio.setCellValueFactory(new PropertyValueFactory<>("precio"));
+
+        TableColumn<EquipoBasquet, Integer> colStock = new TableColumn<>("Stock");
+        colStock.setCellValueFactory(new PropertyValueFactory<>("stock"));
+
+        TableColumn<EquipoBasquet, String> colEstado = new TableColumn<>("Estado");
+        colCodigo.setCellValueFactory(new PropertyValueFactory<>("estado"));
+
+        tabla.getColumns().addAll(colCodigo, colNombre, colMarca, colPrecio, colStock, colEstado);
+        tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+
+        listaEquipos.setAll(equipoRepo.listarTodos());
+        listaProveedores.setAll(provRepo.listarTodos());
+        tabla.setItems(listaEquipos);
+
+        Label lblTipo = new Label("Tipo Equipo");
+        ComboBox<String> cbTipo = new ComboBox<>(FXCollections.observableArrayList("Balon","Aro","Accesorio"));
+        cbTipo.setValue("Balon");
+
+        Label lblCodigo = new Label("Codigo");
+        TextField txtCodigo = new TextField();
+
+        Label lblNombre = new Label("Nombre");
+        TextField txtNombre = new TextField();
+
+        Label lblMarca = new Label("Marca");
+        TextField txtMarca = new TextField();
+
+        Label lblPrecio = new Label("Precio Base");
+        TextField txtPrecio = new TextField();
+
+        Label lblStock = new Label("Stock");
+        TextField txtStock = new TextField();
+
+        Label lblEstado = new Label("Estado");
+        ComboBox<String> cbEstado = new ComboBox<>(FXCollections.observableArrayList("Disponible","Reservado","Vendido"));
+        cbEstado.setValue("Disponible");
+
+        Label lblProv = new Label("Proveedor");
+        ComboBox<Proveedor> cbProv = new ComboBox<>(listaProveedores);
+
+        Label lblExtra1 = new Label("Talla / Diametro / Tipo");
+        TextField txtExtra1 = new TextField();
+
+        Label lblExtra2 = new Label("Material / Tablero / Bolso");
+        TextField txtExtra2 = new TextField();
+
+        VBox boxForm = new VBox(5,
+                lblTipo,
+                cbTipo,
+                lblCodigo,
+                txtCodigo,
+                lblNombre,
+                txtNombre,
+                lblMarca,
+                txtMarca,
+                lblPrecio,
+                txtPrecio,
+                lblStock,
+                txtStock,
+                lblEstado,
+                cbEstado,
+                lblProv,
+                cbProv,
+                lblExtra1,
+                txtExtra1,
+                lblExtra2,
+                txtExtra2
+        );
+        boxForm.setPadding(new Insets(10));
+
+        tabla.setOnMouseClicked(event -> {
+            EquipoBasquet eq = tabla.getSelectionModel().getSelectedItem();
+            if (eq != null){
+                txtCodigo.setText(eq.getCodigo());
+                txtNombre.setText(eq.getNombre());
+                txtMarca.setText(eq.getMarca());
+                txtPrecio.setText(String.valueOf(eq.getPrecioBase()));
+                txtStock.setText(String.valueOf(eq.getStock()));
+                cbEstado.setValue(eq.getEstado());
+                for (Proveedor p : listaProveedores){
+                    if (p.getRut().equals(eq.getRutProveedor())){
+                        cbProv.setValue(p);
+                        break;
+                    }
+                }
+            }
+        });
+
+
+        Button btnAgregar = new Button("Agregar");
+        Button btnUpdate = new Button("Actualizar");
+        Button btnDelete = new Button("Eliminar");
+
+        btnAgregar.setOnAction(event -> {
+            try {
+                String tipo = cbTipo.getValue();
+                Proveedor prov = cbProv.getValue();
+                if (txtCodigo.getText().isEmpty() || txtNombre.getText().isEmpty() || prov == null){
+                    new Alert(Alert.AlertType.WARNING, "Rellena todos los campos y selecciona un proveedor").show();
+                    return;
+                }
+                if (equipoRepo.contarPorProveedor(prov.getRut()) >= 5){
+                    new Alert(Alert.AlertType.WARNING, "El proveedor ya tiene el máximo de 5 articulos").show();
+                    return;
+                }
+                if (!"Vendido".equals(cbEstado.getValue())){
+                    int activos = equipoRepo.contarActivosPorTipo(tipo);
+                    if (("Balon".equals(tipo) && activos >= 15) ||
+                            ("Aro".equals(tipo) && activos >= 6) ||
+                            ("Accesorio".equals(tipo) && activos >= 20)
+                    ) {
+                        new Alert(Alert.AlertType.WARNING, "Capacidad máxima alcanzada para "+ tipo).show();
+                        return;
+                    }
+                }
+
+                int precio = Integer.parseInt(txtPrecio.getText());
+                int stock = Integer.parseInt(txtStock.getText());
+                boolean exito;
+
+                if ("Balon".equals(tipo)){
+                    exito = equipoRepo.guardarBalon(new BalonOficial(
+                            txtCodigo.getText(),
+                            txtNombre.getText(),
+                            txtMarca.getText(),
+                            precio,
+                            stock,
+                            cbEstado.getValue(),
+                            prov.getRut(),
+                            Integer.parseInt(txtExtra1.getText()),
+                            txtExtra2.getText()
+                    ));
+                } else if ("Aro".equals(tipo)) {
+                    exito = equipoRepo.guardarAro(new AroTablero(
+                            txtCodigo.getText(),
+                            txtNombre.getText(),
+                            txtMarca.getText(),
+                            precio,
+                            stock,
+                            cbEstado.getValue(),
+                            prov.getRut(),
+                            txtExtra1.getText(),
+                            Boolean.parseBoolean(txtExtra2.getText())
+                    ));
+
+                } else {
+                    exito = equipoRepo.guardarAccesorio(new AccesorioEntrenamiento(
+                            txtCodigo.getText(),
+                            txtNombre.getText(),
+                            txtMarca.getText(),
+                            precio,
+                            stock,
+                            cbEstado.getValue(),
+                            prov.getRut(),
+                            txtExtra1.getText(),
+                            Integer.parseInt(txtExtra2.getText())
+                    ));
+                }
+
+                if (exito){
+                    listaEquipos.setAll(equipoRepo.listarTodos());
+                    txtCodigo.clear();
+                    txtNombre.clear();
+                    txtMarca.clear();
+                    txtPrecio.clear();
+                    txtStock.clear();
+                    txtExtra1.clear();
+                    txtExtra2.clear();
+                }
+            } catch (Exception e){
+                new Alert(Alert.AlertType.ERROR, "Error en los datos ingresados");
+            }
+        });
+
+        btnUpdate
+
+        Scene scene = new Scene(, 320, 240);
         stage.setTitle("Hello!");
         stage.setScene(scene);
         stage.show();

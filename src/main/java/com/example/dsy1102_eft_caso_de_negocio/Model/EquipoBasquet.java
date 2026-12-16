@@ -7,19 +7,19 @@ public abstract class EquipoBasquet implements Vendible {
     protected int precioBase;
     protected int stock;
     protected String estado;
-    protected String rutProovedor;
+    protected String rutProveedor;
 
     public EquipoBasquet() {
     }
 
-    public EquipoBasquet(String codigo, String nombre, String marca, int precioBase, int stock, String estado, String rutProovedor) {
+    public EquipoBasquet(String codigo, String nombre, String marca, int precioBase, int stock, String estado, String rutProveedor) {
         this.codigo = codigo;
         this.nombre = nombre;
         this.marca = marca;
         this.precioBase = precioBase;
         this.stock = stock;
         this.estado = estado;
-        this.rutProovedor = rutProovedor;
+        this.rutProveedor = rutProveedor;
     }
 
     public String getCodigo() {
@@ -70,12 +70,12 @@ public abstract class EquipoBasquet implements Vendible {
         this.estado = estado;
     }
 
-    public String getRutProovedor() {
-        return rutProovedor;
+    public String getRutProveedor() {
+        return rutProveedor;
     }
 
-    public void setRutProovedor(String rutProovedor) {
-        this.rutProovedor = rutProovedor;
+    public void setRutProveedor(String rutProveedor) {
+        this.rutProveedor = rutProveedor;
     }
 
     @Override
