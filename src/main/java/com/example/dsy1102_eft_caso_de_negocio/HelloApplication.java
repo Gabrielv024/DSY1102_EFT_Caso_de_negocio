@@ -13,6 +13,7 @@ import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -75,8 +76,8 @@ public class HelloApplication extends Application {
         TextField txtStock = new TextField();
 
         Label lblEstado = new Label("Estado");
-        ComboBox<String> cbEstado = new ComboBox<>(FXCollections.observableArrayList("Disponible","Reservado","Vendido"));
-        cbEstado.setValue("Disponible");
+        ComboBox<String> cbEstado = new ComboBox<>(FXCollections.observableArrayList("Registrado","En bodega","En vitrina", "Vendido"));
+        cbEstado.setValue("Registrado");
 
         Label lblProv = new Label("Proveedor");
         ComboBox<Proveedor> cbProv = new ComboBox<>(listaProveedores);
@@ -209,16 +210,71 @@ public class HelloApplication extends Application {
                     txtStock.clear();
                     txtExtra1.clear();
                     txtExtra2.clear();
+                } else {
+                    new Alert(Alert.AlertType.WARNING, "No se pudo guardar con los datos actuales").show();
                 }
             } catch (Exception e){
                 new Alert(Alert.AlertType.ERROR, "Error en los datos ingresados");
             }
         });
 
-        btnUpdate
+        btnUpdate.setOnAction(event -> {
+            EquipoBasquet eq = tabla.getSelectionModel().getSelectedItem();
+            if (eq == null){
+                new Alert(Alert.AlertType.WARNING, "Selecciona un equipo de la tabla primero").show();
+                return;
+            }
+            try {
+                eq.setNombre(txtNombre.getText());
+                eq.setMarca(txtMarca.getText());
+                eq.setPrecioBase(Integer.parseInt(txtPrecio.getText()));
+                eq.setStock(Integer.parseInt(txtStock.getText()));
+                eq.setEstado(cbEstado.getValue());
+                if (cbProv.getValue() != null){
+                    eq.setRutProveedor(cbProv.getValue().getRut());
+                }
+                if (equipoRepo.actualizar(eq)){
+                    listaEquipos.setAll(equipoRepo.listarTodos());
+                    txtCodigo.clear();
+                    txtNombre.clear();
+                    txtMarca.clear();
+                    txtPrecio.clear();
+                    txtStock.clear();
+                    txtExtra1.clear();
+                    txtExtra2.clear();
+                }
+            } catch (NumberFormatException e) {
+                new Alert(Alert.AlertType.ERROR, "Error, no se pudo actualizar");
+            }
+        });
 
-        Scene scene = new Scene(, 320, 240);
-        stage.setTitle("Hello!");
+        btnDelete.setOnAction(event -> {
+            EquipoBasquet eq = tabla.getSelectionModel().getSelectedItem();
+            if (eq == null){
+                new Alert(Alert.AlertType.WARNING, "Selecciona un equipo de la tabla primero").show();
+                return;
+            }
+            if (equipoRepo.eliminar(eq.getCodigo())){
+                listaEquipos.setAll(equipoRepo.listarTodos());
+                txtCodigo.clear();
+                txtNombre.clear();
+                txtMarca.clear();
+                txtPrecio.clear();
+                txtStock.clear();
+                txtExtra1.clear();
+                txtExtra2.clear();
+            }
+        });
+
+        HBox boxBotones = new HBox(10, btnAgregar, btnUpdate, btnDelete);
+
+        VBox container = new VBox(10, tabla, boxBotones);
+        container.setPadding(new Insets(15));
+
+        HBox root = new HBox(15, container, boxForm);
+
+        Scene scene = new Scene(root, 980, 620);
+        stage.setTitle("HoopsTraining Pro");
         stage.setScene(scene);
         stage.show();
     }

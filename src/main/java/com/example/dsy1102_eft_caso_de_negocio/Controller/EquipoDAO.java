@@ -80,7 +80,7 @@ public class EquipoDAO implements IEquipoDAO{
                 pst.setInt(4, b.getPrecioBase());
                 pst.setInt(5, b.getStock());
                 pst.setString(6, b.getEstado());
-                pst.setString(7, b.getRutProovedor());
+                pst.setString(7, b.getRutProveedor());
                 pst.setInt(8, b.getNumeroBalon());
                 pst.setString(9, b.getSuperficie());
                 return pst.executeUpdate() > 0;
@@ -100,7 +100,7 @@ public class EquipoDAO implements IEquipoDAO{
             pst.setInt(4, a.getPrecioBase());
             pst.setInt(5, a.getStock());
             pst.setString(6, a.getEstado());
-            pst.setString(7, a.getRutProovedor());
+            pst.setString(7, a.getRutProveedor());
             pst.setString(8, a.getMaterialTablero());
             pst.setBoolean(9, a.isEsRegulable());
             return pst.executeUpdate() > 0;
@@ -120,7 +120,7 @@ public class EquipoDAO implements IEquipoDAO{
             pst.setInt(4, ac.getPrecioBase());
             pst.setInt(5, ac.getStock());
             pst.setString(6, ac.getEstado());
-            pst.setString(7, ac.getRutProovedor());
+            pst.setString(7, ac.getRutProveedor());
             pst.setString(8, ac.getTipoAccesorio());
             pst.setInt(9, ac.getCantidadPiezas());
             return pst.executeUpdate() > 0;
@@ -141,7 +141,7 @@ public class EquipoDAO implements IEquipoDAO{
             pst.setInt(3, eq.getPrecioBase());
             pst.setInt(4, eq.getStock());
             pst.setString(5, eq.getEstado());
-            pst.setString(6, eq.getRutProovedor());
+            pst.setString(6, eq.getRutProveedor());
             pst.setString(7, eq.getCodigo());
             return pst.executeUpdate() > 0;
         } catch (SQLException e) {
