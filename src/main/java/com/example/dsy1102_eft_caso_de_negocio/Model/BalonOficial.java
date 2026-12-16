@@ -4,13 +4,10 @@ public class BalonOficial extends EquipoBasquet {
     private int numeroBalon;
     private String superficie;
 
-    public BalonOficial(String codigo, String nombre, String marca, int precioBase, int stock, String estado, String rutProv, int numeroBalon, String superficie) {
-    }
-
-    public BalonOficial(String codigo, String nombre, String marca, int precioBase, int stock, String estado, String rutProveedor, String superficie, int numeroBalon) {
+    public BalonOficial(String codigo, String nombre, String marca, int precioBase, int stock, String estado, String rutProveedor, int numeroBalon, String superficie) {
         super(codigo, nombre, marca, precioBase, stock, estado, rutProveedor);
-        this.superficie = superficie;
         this.numeroBalon = numeroBalon;
+        this.superficie = superficie;
     }
 
     public int getNumeroBalon() {

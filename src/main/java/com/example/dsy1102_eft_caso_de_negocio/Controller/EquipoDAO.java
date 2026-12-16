@@ -25,10 +25,10 @@ public class EquipoDAO implements IEquipoDAO{
                     int precioBase = rs.getInt("precio_base");
                     int stock = rs.getInt("stock");
                     String estado = rs.getString("estado");
-                    String rutProv = rs.getString("rut_proveedor");
+                    String rutProveedor = rs.getString("rut_proveedor");
 
                     EquipoBasquet eq = null;
-                    if (tipo.equals("BALON")){
+                    if (tipo.equals("Balon")){
                         eq = new BalonOficial(
                                 codigo,
                                 nombre,
@@ -36,10 +36,10 @@ public class EquipoDAO implements IEquipoDAO{
                                 precioBase,
                                 stock,
                                 estado,
-                                rutProv,
+                                rutProveedor,
                                 rs.getInt("numero_balon"),
                                 rs.getString("superficie"));
-                    } else if (tipo.equals("ARO")) {
+                    } else if (tipo.equals("Aro")) {
                         eq = new AroTablero(
                                 codigo,
                                 nombre,
@@ -47,10 +47,10 @@ public class EquipoDAO implements IEquipoDAO{
                                 precioBase,
                                 stock,
                                 estado,
-                                rutProv,
+                                rutProveedor,
                                 rs.getString("material_tablero"),
                                 rs.getBoolean("es_regulable"));
-                    } else if (tipo.equals("ACCESORIO")) {
+                    } else if (tipo.equals("Accesorio")) {
                         eq = new AccesorioEntrenamiento(
                                 codigo,
                                 nombre,
@@ -58,7 +58,7 @@ public class EquipoDAO implements IEquipoDAO{
                                 precioBase,
                                 stock,
                                 estado,
-                                rutProv,
+                                rutProveedor,
                                 rs.getString("tipo_accesorio"),
                                 rs.getInt("cantidad_piezas"));
                     }
@@ -72,7 +72,7 @@ public class EquipoDAO implements IEquipoDAO{
 
     public boolean guardarBalon(BalonOficial b) {
         try (Connection con = DatabaseConnection.getConnection()) {
-            String sql = "insert into equipo_basquet (codigo, tipo_equipo, nombre, marca, precio_base, stock, estado, rut_proveedor, numero_balon, superficie)" + "values (?, 'BALON', ?,?,?,?,?,?,?,?,?,?";
+            String sql = "insert into equipo_basquet (codigo, tipo_equipo, nombre, marca, precio_base, stock, estado, rut_proveedor, numero_balon, superficie)" + "values (?, 'Balon', ?,?,?,?,?,?,?,?)";
             PreparedStatement pst = con.prepareStatement(sql);
                 pst.setString(1, b.getCodigo());
                 pst.setString(2, b.getNombre());
@@ -85,14 +85,15 @@ public class EquipoDAO implements IEquipoDAO{
                 pst.setString(9, b.getSuperficie());
                 return pst.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Error al guardar balón ");
+            e.printStackTrace();
+            System.out.println("Error al guardar balón " + e.getMessage());
             return false;
         }
     }
 
     public boolean guardarAro(AroTablero a) {
         try (Connection con = DatabaseConnection.getConnection()) {
-            String sql = "insert into equipo_basquet (codigo, tipo_equipo, nombre, marca, precio_base, stock, estado, rut_proveedor, material_tablero, es_regulable) " + "values (?, 'ARO', ?,?,?,?,?,?,?,?,?,?";
+            String sql = "insert into equipo_basquet (codigo, tipo_equipo, nombre, marca, precio_base, stock, estado, rut_proveedor, material_tablero, es_regulable) " + "values (?, 'Aro', ?,?,?,?,?,?,?,?)";
             PreparedStatement pst = con.prepareStatement(sql);
             pst.setString(1, a.getCodigo());
             pst.setString(2, a.getNombre());
@@ -112,7 +113,7 @@ public class EquipoDAO implements IEquipoDAO{
 
     public boolean guardarAccesorio(AccesorioEntrenamiento ac) {
         try (Connection con = DatabaseConnection.getConnection()) {
-            String sql = "insert into equipo_basquet (codigo, tipo_equipo, nombre, marca, precio_base, stock, estado, rut_proveedor, tipo_accesorio, cantidad_piezas)" + "values (?, 'BALON', ?,?,?,?,?,?,?,?,?,?";
+            String sql = "insert into equipo_basquet (codigo, tipo_equipo, nombre, marca, precio_base, stock, estado, rut_proveedor, tipo_accesorio, cantidad_piezas)" + "values (?, 'Accesorio', ?,?,?,?,?,?,?,?)";
             PreparedStatement pst = con.prepareStatement(sql);
             pst.setString(1, ac.getCodigo());
             pst.setString(2, ac.getNombre());
@@ -134,7 +135,7 @@ public class EquipoDAO implements IEquipoDAO{
 
     public boolean actualizar(EquipoBasquet eq) {
         try (Connection con = DatabaseConnection.getConnection()) {
-            String sql = "update equipo_basket set nombre=?, marca=?, precio_base=?, stock=?, estado=?, rut_proveedor=? where codigo=?";
+            String sql = "update equipo_basquet set nombre=?, marca=?, precio_base=?, stock=?, estado=?, rut_proveedor=? where codigo=?";
             PreparedStatement pst = con.prepareStatement(sql);
             pst.setString(1, eq.getNombre());
             pst.setString(2, eq.getMarca());
@@ -152,7 +153,7 @@ public class EquipoDAO implements IEquipoDAO{
 
     public boolean eliminar(String codigo) {
         try (Connection con = DatabaseConnection.getConnection()) {
-            String sql = "delete from equipo_basket where codigo =?";
+            String sql = "delete from equipo_basquet where codigo =?";
             PreparedStatement pst = con.prepareStatement(sql);
             pst.setString(1, codigo);
             return pst.executeUpdate() > 0;
@@ -164,7 +165,7 @@ public class EquipoDAO implements IEquipoDAO{
 
     public int contarPorProveedor(String rutProvedoor) {
         try (Connection con = DatabaseConnection.getConnection()) {
-            String sql = "delete from equipo_basket where codigo =?";
+            String sql = "select count(*) from equipo_basquet where rut_proveedor =?";
             PreparedStatement pst = con.prepareStatement(sql);
             pst.setString(1, rutProvedoor);
             ResultSet rs = pst.executeQuery();
@@ -177,7 +178,7 @@ public class EquipoDAO implements IEquipoDAO{
 
     public int contarActivosPorTipo(String tipoEquipo) {
         try (Connection con = DatabaseConnection.getConnection()) {
-            String sql = "select count(*) from equipo_basket where tipo_equipo=? and estado <> 'Vendido'";
+            String sql = "select count(*) from equipo_basquet where tipo_equipo=? and estado <> 'Vendido'";
             PreparedStatement pst = con.prepareStatement(sql);
             pst.setString(1, tipoEquipo);
             ResultSet rs = pst.executeQuery();

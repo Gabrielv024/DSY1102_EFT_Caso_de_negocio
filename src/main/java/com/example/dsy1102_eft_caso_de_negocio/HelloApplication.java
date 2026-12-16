@@ -16,6 +16,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import org.w3c.dom.Text;
 
 import java.io.IOException;
 
@@ -35,19 +36,19 @@ public class HelloApplication extends Application {
         colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
 
         TableColumn<EquipoBasquet, String> colNombre = new TableColumn<>("Nombre");
-        colCodigo.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
 
         TableColumn<EquipoBasquet, String> colMarca = new TableColumn<>("Marca");
         colMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
 
         TableColumn<EquipoBasquet, Double> colPrecio = new TableColumn<>("Precio");
-        colPrecio.setCellValueFactory(new PropertyValueFactory<>("precio"));
+        colPrecio.setCellValueFactory(new PropertyValueFactory<>("precioFinal"));
 
         TableColumn<EquipoBasquet, Integer> colStock = new TableColumn<>("Stock");
         colStock.setCellValueFactory(new PropertyValueFactory<>("stock"));
 
         TableColumn<EquipoBasquet, String> colEstado = new TableColumn<>("Estado");
-        colCodigo.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
 
         tabla.getColumns().addAll(colCodigo, colNombre, colMarca, colPrecio, colStock, colEstado);
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
@@ -303,7 +304,7 @@ public class HelloApplication extends Application {
                     new Alert(Alert.AlertType.WARNING, "No se pudo guardar con los datos actuales").show();
                 }
             } catch (Exception e){
-                new Alert(Alert.AlertType.ERROR, "Error en los datos ingresados");
+                new Alert(Alert.AlertType.ERROR, "Error en los datos ingresados").show();
             }
         });
 
@@ -349,18 +350,72 @@ public class HelloApplication extends Application {
             }
         });
 
+        Label lblTituloProv = new Label("Nuevo Proveedor");
 
+        Label lblRutProv = new Label("Rut (ej: 23674846-4)");
+        TextField txtRutProv = new TextField();
+        Label lblVRutProv = new Label();
+        txtRutProv.setOnKeyTyped(event -> {
+            if (txtRutProv.getText().length() != 10)
+                lblVRutProv.setText("Error, deben haber 10 caracteres");
+            else
+                lblVRutProv.setText("");
+        });
 
+        Label lblNombreProv = new Label("Nombre");
+        TextField txtNombreProv = new TextField();
 
+        Label lblTelProv = new Label("Telefono");
+        TextField txtTelProv = new TextField();
+        Label lblVTelProv = new Label();
+        txtTelProv.setOnKeyTyped(event -> {
+            if (txtTelProv.getText().length() != 9)
+                lblVTelProv.setText("Error, deben haber 9 numeros");
+            else
+                lblVTelProv.setText("");
+        });
+
+        Button btnAgregarProv = new Button("Agregar Proveedor");
+        btnAgregarProv.setOnAction(event -> {
+            if (!lblVRutProv.getText().isEmpty() || !lblVTelProv.getText().isEmpty()
+            || txtRutProv.getText().isEmpty() || txtNombreProv.getText().isEmpty()
+            || txtTelProv.getText().isEmpty()){
+                new Alert(Alert.AlertType.WARNING, "Revisa que los datos esten rellenados").show();
+                return;
+            }
+            Proveedor nuevoP = new Proveedor(txtRutProv.getText(), txtNombreProv.getText(), txtTelProv.getText());
+            if (provRepo.guardar(nuevoP)){
+                listaProveedores.setAll(provRepo.listarTodos());
+                txtRutProv.setText("");
+                txtNombreProv.setText("");
+                txtTelProv.setText("");
+            }else {
+                new Alert(Alert.AlertType.WARNING, "No se pudo guardar el proveedor").show();
+            }
+        });
+
+        VBox boxFormProv = new VBox(5,
+                lblTituloProv,
+                lblRutProv,
+                txtRutProv,
+                lblVRutProv,
+                lblNombreProv,
+                txtNombreProv,
+                lblTelProv,
+                txtTelProv,
+                lblVTelProv,
+                btnAgregarProv
+        );
+        boxFormProv.setPadding(new Insets(10));
 
         HBox boxBotones = new HBox(10, btnAgregar, btnUpdate, btnDelete);
 
         VBox container = new VBox(10, tabla, boxBotones);
         container.setPadding(new Insets(15));
 
-        HBox root = new HBox(15, container, boxForm);
+        HBox root = new HBox(15, container, boxForm, boxFormProv);
 
-        Scene scene = new Scene(root, 980, 620);
+        Scene scene = new Scene(root, 1280, 860);
         stage.setTitle("HoopsTraining Pro");
         stage.setScene(scene);
         stage.show();

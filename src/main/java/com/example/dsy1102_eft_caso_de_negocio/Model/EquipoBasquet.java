@@ -86,6 +86,4 @@ public abstract class EquipoBasquet implements Vendible {
     public int getPrecioFinal(){
         return calcularPrecioFinal();
     }
-
-
 }
