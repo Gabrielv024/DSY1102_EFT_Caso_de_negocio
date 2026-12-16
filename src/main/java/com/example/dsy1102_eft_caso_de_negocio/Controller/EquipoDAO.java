@@ -9,7 +9,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class EquipoDAO {
+public class EquipoDAO implements IEquipoDAO{
 
     public List<EquipoBasquet> listarTodos() {
         List<EquipoBasquet> lista = new ArrayList<>();

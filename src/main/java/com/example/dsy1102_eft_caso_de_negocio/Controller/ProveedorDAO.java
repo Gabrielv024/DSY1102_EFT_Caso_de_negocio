@@ -9,7 +9,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ProveedorDAO {
+public class ProveedorDAO implements IProveedorDAO{
 
     public List<Proveedor> listarTodos(){
         List<Proveedor> lista = new ArrayList<>();
